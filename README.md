@@ -1,48 +1,103 @@
-# Syed Abrar Fiaz — Portfolio
+<div align="center">
 
-A Next.js App Router portfolio with a separate FastAPI service for the Gemini assistant and email-backed contact inquiries. The design uses the supplied SAF mark, portrait, and retro paper/pixel visual direction. The original CV PDF remains available and unchanged.
+<img src="public/assets/logo.webp" alt="SAF Logo" width="72" />
 
-## Local development
+# Syed Abrar Fiaz — Developer Portfolio
 
-1. Install frontend dependencies with `npm install`.
-2. Copy `.env.example` to `.env.local`. `FASTAPI_URL` is server-only and defaults to `http://127.0.0.1:8000` for local development.
-3. Start the frontend with `npm run dev` and open `http://localhost:3000`.
-4. In another terminal, create a Python virtual environment, install `requirements.txt`, copy `backend/.env.example` to `backend/.env`, and start the API from the project root with `uvicorn backend.main:app --reload --port 8000`.
+### Next.js 16 App Router Portfolio & FastAPI Gemini Assistant
 
-The Next.js fonts are self-hosted at build time by `next/font`.
+[![Live Site](https://img.shields.io/badge/Live_Site-2bsyed.vercel.app-0F172A?style=for-the-badge&logo=vercel&logoColor=white)](https://2bsyed.vercel.app/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-## Public routes
+<p align="center">
+  Personal software engineering portfolio showcasing selected case studies, research work, interactive CV viewer, email-backed hiring/project inquiry flows, and a server-side FastAPI + Gemini assistant.
+</p>
 
-- `/` — portfolio homepage
-- `/work` — verified projects
-- `/work/ai-mentor`, `/work/network-anomaly-detection`, `/work/eduflow` — case studies
-- `/services` — service categories and scoping information
-- `/experience`, `/research`, `/about`, `/stack` — professional profile pages
-- `/cv` — print-friendly CV summary and original PDF viewer/download
-- `/contact` — separate hiring and project inquiry forms, plus optional Cal.com scheduler
-- `/articles` — honest empty state until an article is approved
-- `/privacy` — privacy notice
+</div>
 
-Service detail pages remain sections on `/services` so they do not create thin doorway pages. The dynamic article route returns 404 until approved article content exists.
+---
 
-## Backend and integrations
+## ✨ Key Features
 
-- `GEMINI_API_KEY` is read only by FastAPI. It is never added to browser code. The assistant uses Google's Interactions API with `gemini-3.8-flash`, `store: false`, verified profile facts, timeouts, request-size validation, and per-process rate limiting.
-- `FRONTEND_ORIGINS` must list the exact frontend origin or origins allowed to call FastAPI.
-- Contact messages are sent to `CONTACT_TO_EMAIL` using SMTP. Set the SMTP fields to a verified sender permitted by your email provider. Until configured, the form reports that email delivery is unavailable and gives the direct email address. No database stores submissions.
-- `NEXT_PUBLIC_CALCOM_LINK` accepts a Cal.com event path such as `username/event-name`. When configured, the contact page renders the Cal.com scheduler and offers a new-tab fallback. Configure the event, availability, calendar, notifications, and timezone in Cal.com first. Until then, the page clearly says scheduling is not live.
-- `NEXT_PUBLIC_SITE_URL` should be the chosen public HTTPS origin before deployment; it supplies canonical metadata and sitemap URLs. Local development defaults to localhost.
+- **Case Studies & Research Showcase**: Dedicated project pages for **AI-Mentor**, **Network Anomaly Detection (Thesis)**, and **EduFlow**.
+- **Interactive Gemini Portfolio Assistant**: Server-side FastAPI proxy using the Google Gemini Interactions API with strict prompt-injection guardrails, request validation, and rate limiting.
+- **Built-in CV Viewer**: Print-friendly `/cv` route with direct PDF preview and download (`public/assets/Syed-Abrar-Fiaz-CV.pdf`).
+- **Hiring & Project Inquiries**: Separate validated contact workflows backed by SMTP email delivery plus optional Cal.com scheduling embed.
+- **SEO & Self-Hosted Fonts**: Dynamic `sitemap.ts`, `robots.ts`, canonical metadata, and build-time `next/font` optimization.
 
-No production domain, deployment, Search Console property, or repository write has been changed. The GitHub source code did not contain a tracked literal Gemini key; set the key in `backend/.env` locally or in the backend host's secret settings. Never place it in a `NEXT_PUBLIC_*` variable or commit it.
+---
 
-## Deployment
+## 🏗️ Architecture
 
-Deploy the Next.js frontend and FastAPI backend as separate services or as Vercel Services. Set the frontend's server-side `FASTAPI_URL` to the FastAPI origin. Set Gemini and SMTP credentials only in the backend host's secret settings, and set `FRONTEND_ORIGINS` to the deployed site origin if the browser calls the API directly. Set `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CALCOM_LINK` only after selecting the public domain and a configured event.
+```mermaid
+graph LR
+    Browser["🌐 Next.js 16 Frontend"] -->|/api/chat & /api/contact| Proxy["🔀 Next.js Route Handlers"]
+    Proxy -->|Server-to-Server HTTP| API["⚡ FastAPI Service (backend/main.py)"]
+    API -->|GEMINI_API_KEY| Gemini["✨ Google Gemini API"]
+    API -->|SMTP TLS| Mail["✉️ Contact Email"]
+```
 
-## QA commands
+---
 
-- `npm run lint`
-- `npx tsc --noEmit`
-- `npm run build`
+## 🗺️ Public Routes
 
-Email, Gemini, and Cal.com remain **not yet live** until configured and tested with real credentials and an end-to-end transaction. See `IMPLEMENTATION.md` for the checklist and remaining setup.
+| Route | Purpose |
+| :--- | :--- |
+| `/` | Portfolio home & visual overview |
+| `/work` | Selected engineering projects & case studies (`/work/[slug]`) |
+| `/experience`, `/research` | Work history, education, and thesis highlights |
+| `/services`, `/stack`, `/about` | Engineering services, technical stack, and background |
+| `/cv` | Interactive CV summary & downloadable PDF |
+| `/contact` | Hiring & project inquiry forms + optional Cal.com booking |
+
+---
+
+## 🚀 Local Development
+
+### 1. Frontend (Next.js)
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000).
+
+### 2. Backend (FastAPI)
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+cp backend/.env.example backend/.env
+uvicorn backend.main:app --reload --port 8000
+```
+
+### Environment Variables
+| Variable | Scope | Description |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SITE_URL` | Frontend | Canonical production origin (`https://2bsyed.vercel.app`) |
+| `FASTAPI_URL` | Frontend (Server-only) | FastAPI backend URL (`http://127.0.0.1:8000` locally) |
+| `NEXT_PUBLIC_CALCOM_LINK` | Frontend (Optional) | Cal.com booking path (`username/event`) |
+| `GEMINI_API_KEY` | Backend (Secret) | Google Gemini API key (never exposed to the browser) |
+| `FRONTEND_ORIGINS` | Backend | Comma-separated CORS origins |
+| `CONTACT_TO_EMAIL` / SMTP vars | Backend (Secret) | Destination email and SMTP credentials for `/contact` |
+
+---
+
+## 🧪 Quality Checks
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+---
+
+## 📝 License
+
+Distributed under the MIT License. See [`LICENSE`](LICENSE) for more information.
