@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
@@ -78,11 +79,11 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
       />
 
-      {/* HERO SECTION: Oversized Editorial Typography + Asymmetric Intro */}
+      {/* HERO SECTION: Oversized Editorial Typography + Portrait */}
       <section className="max-w-[1320px] mx-auto px-page-margin-mobile md:px-gutter-xl lg:px-page-margin-desktop pt-section-lg pb-section-xl lg:pt-section-xl lg:pb-section-xl border-b border-light-outline-variant">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-12 items-end">
-          {/* Left 7 Columns: Dominant Display Headline */}
-          <div className="lg:col-span-7">
+          {/* Left 7 Columns: Dominant Display Headline + Introduction */}
+          <div className="lg:col-span-7 flex flex-col gap-gutter-xl">
             <h1 className="font-display text-display-xl-mobile lg:text-display-xl text-light-on-surface uppercase text-balance">
               BUILDING
               <br />
@@ -90,18 +91,31 @@ export default async function HomePage() {
               <br />
               SYSTEMS.
             </h1>
+
+            <div className="flex flex-col gap-gutter-lg max-w-prose">
+              <p className="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                I&apos;m Syed Abrar Fiaz, a computer science engineer focused on
+                backend systems, machine learning, and AI for cybersecurity.
+              </p>
+              <div className="pt-gutter-md border-t border-light-outline-variant">
+                <p className="font-mono text-mono-sm text-light-on-surface tracking-wider uppercase">
+                  {SITE_CONFIG.tagline}
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Right 5 Columns: Introduction + Discipline Line */}
-          <div className="lg:col-span-5 flex flex-col gap-gutter-lg pb-1">
-            <p className="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
-              I&apos;m Syed Abrar Fiaz, a computer science engineer focused on
-              backend systems, machine learning, and AI for cybersecurity.
-            </p>
-            <div className="pt-gutter-md border-t border-light-outline-variant">
-              <p className="font-mono text-mono-sm text-light-on-surface tracking-wider uppercase">
-                {SITE_CONFIG.tagline}
-              </p>
+          {/* Right 4 Columns (Offset): Natural-Color Rectangular Portrait */}
+          <div className="lg:col-span-4 lg:col-start-9">
+            <div className="relative aspect-[3/4] w-full max-w-[360px] lg:max-w-none bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
+              <Image
+                src={SITE_CONFIG.portrait.src}
+                alt={SITE_CONFIG.portrait.alt}
+                fill
+                priority
+                sizes="(max-width: 1024px) 360px, 33vw"
+                className="object-cover object-top"
+              />
             </div>
           </div>
         </div>
