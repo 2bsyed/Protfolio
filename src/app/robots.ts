@@ -1,6 +1,12 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/site-url";
+import { SITE_CONFIG } from "@/config/site";
+
 export default function robots(): MetadataRoute.Robots {
-  const origin = getSiteUrl().origin;
-  return { rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/cv"] }, sitemap: new URL("/sitemap.xml", origin).toString() };
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+    },
+    sitemap: `${SITE_CONFIG.siteUrl}/sitemap.xml`,
+  };
 }

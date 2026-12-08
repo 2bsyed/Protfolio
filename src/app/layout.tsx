@@ -1,33 +1,130 @@
 import type { Metadata } from "next";
-import { Silkscreen, Space_Grotesk, Space_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
-import { getSiteUrl } from "@/lib/site-url";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { SITE_CONFIG } from "@/config/site";
+import { getCvAvailability } from "@/lib/cv";
 
-const pixel = Silkscreen({ variable: "--font-pixel", subsets: ["latin"], weight: ["400", "700"], display: "swap" });
-const sans = Space_Grotesk({ variable: "--font-sans", subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
-const mono = Space_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "700"], display: "swap" });
+const spaceGrotesk = localFont({
+  src: [
+    {
+      path: "./fonts/space-grotesk-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/space-grotesk-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "./fonts/space-grotesk-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const instrumentSans = localFont({
+  src: [
+    {
+      path: "./fonts/instrument-sans-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/instrument-sans-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/instrument-sans-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+  ],
+  variable: "--font-instrument-sans",
+  display: "swap",
+});
+
+const spaceMono = localFont({
+  src: [
+    {
+      path: "./fonts/space-mono-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "./fonts/space-mono-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-space-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  metadataBase: getSiteUrl(),
-  title: { default: "Syed Abrar Fiaz — Software Engineer", template: "%s · Syed Abrar Fiaz" },
-  description: "Software engineer in Dhaka, Bangladesh building SaaS products, backend systems, and practical AI-powered applications.",
-  alternates: { canonical: "/" },
-  keywords: ["Syed Abrar Fiaz", "Software Engineer", "AI Engineer", "FastAPI", "Next.js", "Bangladesh"],
-  authors: [{ name: "Syed Abrar Fiaz" }],
-  icons: { icon: "/assets/logo.webp" },
-  openGraph: {
-    title: "Syed Abrar Fiaz — Software Engineer",
-    description: "Explore selected projects, engineering experience, and ways to work together.",
-    type: "website",
-    url: "/",
+  metadataBase: new URL(SITE_CONFIG.siteUrl),
+  title: {
+    default: `${SITE_CONFIG.name} — Building Intelligent Systems`,
+    template: `%s — ${SITE_CONFIG.name}`,
   },
-  twitter: { card: "summary_large_image", title: "Syed Abrar Fiaz — Software Engineer", description: "SaaS, backend systems, and practical AI-powered software." },
+  description: SITE_CONFIG.description,
+  keywords: [
+    "Syed Abrar Fiaz",
+    "Software Engineer",
+    "Backend Engineer",
+    "Applied AI",
+    "Machine Learning",
+    "Agentic AI",
+    "AI for Cybersecurity",
+    "Daffodil International University",
+  ],
+  authors: [{ name: SITE_CONFIG.name }],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    title: `${SITE_CONFIG.name} — Building Intelligent Systems`,
+    description: SITE_CONFIG.description,
+    siteName: SITE_CONFIG.name,
+    images: [
+      {
+        url: SITE_CONFIG.portrait.src,
+        alt: SITE_CONFIG.portrait.alt,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_CONFIG.name} — Building Intelligent Systems`,
+    description: SITE_CONFIG.description,
+    images: [SITE_CONFIG.portrait.src],
+  },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const cv = getCvAvailability();
+
   return (
-    <html lang="en" className={`${pixel.variable} ${sans.variable} ${mono.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${instrumentSans.variable} ${spaceMono.variable} scroll-smooth`}
+    >
+      <body className="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+        <div className="min-h-screen flex flex-col">
+          <Header cv={cv} />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </div>
+      </body>
     </html>
   );
 }

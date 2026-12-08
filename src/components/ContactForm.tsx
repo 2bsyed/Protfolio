@@ -1,30 +1,225 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import React, { useState } from "react";
 
-export default function ContactForm() {
-  const [kind, setKind] = useState<"hiring" | "project">("hiring");
-  const [status, setStatus] = useState("");
-  const [busy, setBusy] = useState(false);
+interface FormValues {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form).entries());
-    setBusy(true);
-    setStatus("Sending your inquiry…");
-    try {
-      const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...values, inquiry_type: kind }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.detail || "Message delivery is not configured yet.");
-      setStatus("Your inquiry was delivered. Thank you — Abrar will follow up.");
-      form.reset();
-    } catch (error) {
-      setStatus(error instanceof Error ? `${error.message} You can email Abrar directly at abrarfiaz12@gmail.com.` : "Message delivery is unavailable. Please email Abrar directly.");
-    } finally {
-      setBusy(false);
+interface FormErrors {
+  name?: string;
+  email?: string;
+  subject?: string;
+  message?: string;
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function ContactForm() {
+  const [values, setValues] = useState<FormValues>({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  const validate = (input: FormValues): FormErrors => {
+    const nextErrors: FormErrors = {};
+    if (input.name.trim().length < 2) {
+      nextErrors.name = "Please enter your name (at least 2 characters).";
     }
-  }
+    if (!EMAIL_REGEX.test(input.email.trim())) {
+      nextErrors.email = "Please enter a valid email address.";
+    }
+    if (input.subject.trim().length < 3) {
+      nextErrors.subject = "Please provide a brief subject.";
+    }
+    if (input.message.trim().length < 10) {
+      nextErrors.message =
+        "Please write a message of at least 10 characters.";
+    }
+    return nextErrors;
+  };
 
-  return <div className="contact-layout"><div className="contact-choice"><p>Choose the route that fits your reason for reaching out. Please do not include confidential information.</p><div className="choice-tabs" role="group" aria-label="Inquiry type"><button type="button" aria-pressed={kind === "hiring"} onClick={() => setKind("hiring")}>HIRING</button><button type="button" aria-pressed={kind === "project"} onClick={() => setKind("project")}>PROJECT</button></div><div className="contact-direct"><a href="mailto:abrarfiaz12@gmail.com">abrarfiaz12@gmail.com ↗</a><a href="https://linkedin.com/in/2bsyed" target="_blank" rel="noreferrer">LINKEDIN ↗</a><a href="https://github.com/2bsyed" target="_blank" rel="noreferrer">GITHUB ↗</a></div><p className="small-note">Email notifications are not yet live until a verified sender and backend mail credentials are configured. The direct email link is available meanwhile.</p></div><form className="inquiry-form" onSubmit={submit}><label>Name<input name="name" required minLength={2} maxLength={120} autoComplete="name"/></label><label>Email<input name="email" type="email" required maxLength={254} autoComplete="email"/></label><label>Company / organization <span>(optional)</span><input name="organization" maxLength={160} autoComplete="organization"/></label>{kind === "hiring" ? <><label>Role or opportunity<input name="category" required maxLength={160} placeholder="Role title or opportunity"/></label><label>Employment type<select name="employment_type"><option>Full-time</option><option>Internship</option><option>Contract</option><option>Other</option></select></label></> : <><label>Project category<select name="category"><option>SaaS development</option><option>Web application or website</option><option>Backend / API</option><option>AI integration</option><option>Website or system improvement</option><option>Other</option></select></label><label>Timeline <span>(optional)</span><input name="timeline" maxLength={120} placeholder="e.g. Exploring / target date"/></label><label>Budget range <span>(optional)</span><input name="budget" maxLength={100}/></label></>}<label>{kind === "hiring" ? "Message" : "Project description"}<textarea name="message" required minLength={10} maxLength={3000} rows={5}/></label><label className="honeypot" aria-hidden="true">Leave this field empty<input name="website" tabIndex={-1} autoComplete="off"/></label><button type="submit" className="button button-blue" disabled={busy}>{busy ? "SENDING…" : "SEND INQUIRY ↗"}</button><p role="status" aria-live="polite" className="form-status">{status}</p><p className="small-note">Submitting sends your message to Abrar. A copy is not stored on this website.</p></form></div>;
+  const handleChange = (
+    field: keyof FormValues,
+    value: string
+  ) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+    if (statusMessage) {
+      setStatusMessage(null);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const nextErrors = validate(values);
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      setStatusMessage(null);
+      return;
+    }
+
+    setErrors({});
+    setStatusMessage(
+      "Form validated. No email delivery backend is configured on this static portfolio — connect a form endpoint or reach out via the direct channels."
+    );
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex flex-col gap-gutter-lg"
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+        <div className="flex flex-col gap-2">
+          <label
+            htmlFor="contact-name"
+            className="font-label text-label-lg text-light-on-surface"
+          >
+            Name
+          </label>
+          <input
+            id="contact-name"
+            name="name"
+            type="text"
+            value={values.name}
+            onChange={(e) => handleChange("name", e.target.value)}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "contact-name-error" : undefined}
+            placeholder="Your name"
+            className="w-full px-4 py-3 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none"
+          />
+          {errors.name && (
+            <span
+              id="contact-name-error"
+              role="alert"
+              className="font-mono text-label-sm text-light-error"
+            >
+              {errors.name}
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <label
+            htmlFor="contact-email"
+            className="font-label text-label-lg text-light-on-surface"
+          >
+            Email
+          </label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            value={values.email}
+            onChange={(e) => handleChange("email", e.target.value)}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "contact-email-error" : undefined}
+            placeholder="you@domain.com"
+            className="w-full px-4 py-3 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none"
+          />
+          {errors.email && (
+            <span
+              id="contact-email-error"
+              role="alert"
+              className="font-mono text-label-sm text-light-error"
+            >
+              {errors.email}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label
+          htmlFor="contact-subject"
+          className="font-label text-label-lg text-light-on-surface"
+        >
+          Subject
+        </label>
+        <input
+          id="contact-subject"
+          name="subject"
+          type="text"
+          value={values.subject}
+          onChange={(e) => handleChange("subject", e.target.value)}
+          aria-invalid={Boolean(errors.subject)}
+          aria-describedby={
+            errors.subject ? "contact-subject-error" : undefined
+          }
+          placeholder="Research collaboration, engineering role, or inquiry"
+          className="w-full px-4 py-3 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none"
+        />
+        {errors.subject && (
+          <span
+            id="contact-subject-error"
+            role="alert"
+            className="font-mono text-label-sm text-light-error"
+          >
+            {errors.subject}
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <label
+          htmlFor="contact-message"
+          className="font-label text-label-lg text-light-on-surface"
+        >
+          Message
+        </label>
+        <textarea
+          id="contact-message"
+          name="message"
+          rows={5}
+          value={values.message}
+          onChange={(e) => handleChange("message", e.target.value)}
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={
+            errors.message ? "contact-message-error" : undefined
+          }
+          placeholder="Write your message here..."
+          className="w-full px-4 py-3 bg-light-surface-container-lowest border border-light-outline-variant rounded-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none"
+        />
+        {errors.message && (
+          <span
+            id="contact-message-error"
+            role="alert"
+            className="font-mono text-label-sm text-light-error"
+          >
+            {errors.message}
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pt-1">
+        <button
+          type="submit"
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-light-primary text-light-on-primary rounded font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+        >
+          Send Message
+        </button>
+
+        {statusMessage && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="font-mono text-mono-sm text-light-on-surface-variant"
+          >
+            {statusMessage}
+          </p>
+        )}
+      </div>
+    </form>
+  );
 }
